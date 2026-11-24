@@ -107,6 +107,7 @@ async function verifyCoordinates(req, res, next) {
     next to the matched characters on frontend */
     let matchedCharacters = null
     let isGameOver = false
+    let duration = 0
 
     if (isMatch) {
       // If it's a match update foundCharacters array and return it in a single query
@@ -135,7 +136,7 @@ async function verifyCoordinates(req, res, next) {
       isGameOver = updatedCharactersLength >= sceneCharactersLength
 
       if (isGameOver) {
-        await prisma.gameSession.update({
+        const finishedSession = await prisma.gameSession.update({
           where: {
             id: sessionId,
           },
@@ -143,7 +144,22 @@ async function verifyCoordinates(req, res, next) {
             finishTime: new Date(),
             status: 'COMPLETED',
           },
+          select: {
+            startTime: true,
+            finishTime: true,
+            status: true,
+          },
         })
+        // console.log(
+        //   '🚀 ~ verifyCoordinates ~ finishedSession:',
+        //   finishedSession
+        // )
+
+        // Convert Datetime into Date objects to get the result
+        const startTime = new Date(finishedSession.startTime)
+        const finishTime = new Date(finishedSession.finishTime)
+        duration = finishTime - startTime
+        // console.log("🚀 ~ verifyCoordinates ~ duration:", duration)
       }
     } else {
       // Just get the array if it's not a match
@@ -163,6 +179,7 @@ async function verifyCoordinates(req, res, next) {
       characterData: character,
       foundCharacters: matchedCharacters.foundCharacters,
       isGameOver,
+      duration
     })
   } catch (err) {
     console.error('Verify Error:', err)
