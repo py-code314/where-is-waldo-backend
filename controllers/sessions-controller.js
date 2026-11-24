@@ -121,6 +121,7 @@ async function verifyCoordinates(req, res, next) {
           },
         },
         select: {
+          startTime: true,
           foundCharacters: true,
           scene: {
             include: {
@@ -136,30 +137,20 @@ async function verifyCoordinates(req, res, next) {
       isGameOver = updatedCharactersLength >= sceneCharactersLength
 
       if (isGameOver) {
-        const finishedSession = await prisma.gameSession.update({
+        /* Calculating duration before saving finishTime is faster than saving and getting it back from db */
+        const startTime = new Date(matchedCharacters.startTime)
+        const finishTime = new Date()
+        duration = finishTime - startTime
+        // console.log("🚀 ~ verifyCoordinates ~ duration:", duration)
+        await prisma.gameSession.update({
           where: {
             id: sessionId,
           },
           data: {
-            finishTime: new Date(),
+            finishTime,
             status: 'COMPLETED',
           },
-          select: {
-            startTime: true,
-            finishTime: true,
-            status: true,
-          },
         })
-        // console.log(
-        //   '🚀 ~ verifyCoordinates ~ finishedSession:',
-        //   finishedSession
-        // )
-
-        // Convert Datetime into Date objects to get the result
-        const startTime = new Date(finishedSession.startTime)
-        const finishTime = new Date(finishedSession.finishTime)
-        duration = finishTime - startTime
-        // console.log("🚀 ~ verifyCoordinates ~ duration:", duration)
       }
     } else {
       // Just get the array if it's not a match
@@ -179,7 +170,7 @@ async function verifyCoordinates(req, res, next) {
       characterData: character,
       foundCharacters: matchedCharacters.foundCharacters,
       isGameOver,
-      duration
+      duration,
     })
   } catch (err) {
     console.error('Verify Error:', err)
