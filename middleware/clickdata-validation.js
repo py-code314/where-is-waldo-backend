@@ -6,6 +6,7 @@ const emptyErr = 'is required.'
 const rangeErr = 'must be a float between 0 and 100.'
 const intErr = 'must be a positive integer.'
 
+// TODO: Add .bail()
 /* Validate and sanitize click data */
 const validateClickData = [
   body('sceneId')

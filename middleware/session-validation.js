@@ -1,9 +1,10 @@
 /* -------------------- Express -------------------- */
-import { body, validationResult} from 'express-validator'
+import { body, validationResult } from 'express-validator'
 
 /* Error messages */
 const intErr = 'must be a positive integer.'
 
+// TODO: Add notEmpty() and bail()
 /* Validate and sanitize scene id */
 const validateCreateSession = [
   body('sceneId')
@@ -26,8 +27,6 @@ const validateCreateSession = [
 
     next()
   },
-
-  
 ]
 
-export {validateCreateSession}
+export { validateCreateSession }
