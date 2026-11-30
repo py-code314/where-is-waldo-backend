@@ -122,6 +122,7 @@ model GameSession {
   id              Int        @id @default(autoincrement())
   startTime       DateTime   @default(now())
   finishTime      DateTime?
+  duration Int?
   foundCharacters Int[]
   status          GameStatus @default(ACTIVE)
 

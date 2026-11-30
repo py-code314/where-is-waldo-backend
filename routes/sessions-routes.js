@@ -19,7 +19,7 @@ sessionsRouter.post('/verify', validateClickData, controllers.verifyCoordinates)
 sessionsRouter.post(
   '/:sessionId/score',
   validateSubmitData,
-  // controllers.createScore
+  controllers.createScore
 )
 
 export default sessionsRouter

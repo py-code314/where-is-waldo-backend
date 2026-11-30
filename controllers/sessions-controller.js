@@ -149,6 +149,7 @@ async function verifyCoordinates(req, res, next) {
           data: {
             finishTime,
             status: 'COMPLETED',
+            duration
           },
         })
       }
@@ -196,4 +197,45 @@ async function verifyCoordinates(req, res, next) {
   }
 }
 
-export { createGameSession, verifyCoordinates }
+async function createScore(req, res, next) {
+  // try {
+  //   const { sessionId, name } = matchedData(req)
+  //   // console.log("🚀 ~ createScore ~ name:", name)
+  //   // console.log("🚀 ~ createScore ~ sessionId:", sessionId)
+
+  //   // Create player row
+  //   const player = await prisma.player.create({
+  //     data: {
+  //       name,
+  //     },
+  //     select: {
+  //       id: true,
+  //     },
+  //   })
+  //   console.log('🚀 ~ createScore ~ player:', player)
+
+  //   // Get session data
+  //   const session = await prisma.gameSession.findUnique({
+  //     where: {
+  //       id: sessionId,
+  //     },
+  //     select: {
+  //       startTime: true,
+  //       finishTime: true,
+  //       sceneId: true,
+  //     },
+  //   })
+  //   console.log('🚀 ~ createScore ~ session:', session)
+
+  //   // Calculate duration
+  //   const startTime = new Date(session.startTime)
+  //   const finishTime = new Date(session.finishTime)
+  //   const duration = finishTime - startTime
+  // } catch (err) {
+  //   console.error(err)
+
+  //   return next(err)
+  // }
+}
+
+export { createGameSession, verifyCoordinates, createScore }
