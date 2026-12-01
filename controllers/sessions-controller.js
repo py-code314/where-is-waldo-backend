@@ -149,7 +149,7 @@ async function verifyCoordinates(req, res, next) {
           data: {
             finishTime,
             status: 'COMPLETED',
-            duration
+            duration,
           },
         })
       }
@@ -198,44 +198,72 @@ async function verifyCoordinates(req, res, next) {
 }
 
 async function createScore(req, res, next) {
-  // try {
-  //   const { sessionId, name } = matchedData(req)
-  //   // console.log("🚀 ~ createScore ~ name:", name)
-  //   // console.log("🚀 ~ createScore ~ sessionId:", sessionId)
+  try {
+    const { sessionId, name } = matchedData(req)
+    // console.log("🚀 ~ createScore ~ name:", name)
+    // console.log("🚀 ~ createScore ~ sessionId:", sessionId)
 
-  //   // Create player row
-  //   const player = await prisma.player.create({
-  //     data: {
-  //       name,
-  //     },
-  //     select: {
-  //       id: true,
-  //     },
-  //   })
-  //   console.log('🚀 ~ createScore ~ player:', player)
+    // Use transaction
+    const result = await prisma.$transaction(async (tx) => {
+      // Get session data
+      const session = await tx.gameSession.findUnique({
+        where: {
+          id: sessionId,
+        },
+        select: {
+          sceneId: true,
+          duration: true,
+        },
+      })
+      // console.log('🚀 ~ createScore ~ session:', session)
 
-  //   // Get session data
-  //   const session = await prisma.gameSession.findUnique({
-  //     where: {
-  //       id: sessionId,
-  //     },
-  //     select: {
-  //       startTime: true,
-  //       finishTime: true,
-  //       sceneId: true,
-  //     },
-  //   })
-  //   console.log('🚀 ~ createScore ~ session:', session)
+      if (!session) {
+        const invalidSession = new RecordNotFoundError('Game session not found')
+        throw invalidSession
+      }
 
-  //   // Calculate duration
-  //   const startTime = new Date(session.startTime)
-  //   const finishTime = new Date(session.finishTime)
-  //   const duration = finishTime - startTime
-  // } catch (err) {
-  //   console.error(err)
+      // Create player row
+      const player = await tx.player.create({
+        data: {
+          name,
+        },
+        select: {
+          id: true,
+        },
+      })
+      // console.log('🚀 ~ createScore ~ player:', player)
 
-  //   return next(err)
-  // }
+      const score = await tx.score.create({
+        data: {
+          duration: session.duration,
+          playerId: player.id,
+          sceneId: session.sceneId,
+        },
+        select: {
+          player: {
+            select: {
+              name: true
+            }
+          },
+          duration: true,
+          createdAt: true
+        }
+      })
+      // console.log('🚀 ~ createScore ~ score:', score)
+
+      return score
+    })
+
+    return res.status(201).json({
+      success: true,
+      message: 'Score saved successfully',
+      score: result,
+    })
+  } catch (err) {
+    console.error(err)
+
+    return next(err)
+  }
 }
 
 export { createGameSession, verifyCoordinates, createScore }

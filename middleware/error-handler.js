@@ -1,5 +1,6 @@
 import { Prisma } from '../generated/prisma/index.js'
 
+// TODO: Add transaction errors
 /* Express error handler middleware */
 const errorHandler = (err, req, res, next) => {
   // console.log('🚀 ~ errorHandler ~ err:', err)
