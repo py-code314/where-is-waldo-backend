@@ -45,6 +45,33 @@ const errorHandler = (err, req, res, next) => {
         errorTitle = 'Database Setup Issue'
         errorCode = 'DATABASE_SCHEMA_ERROR'
         break
+      
+      // Can't connect
+      case 'P2024':
+        statusCode = 503
+        errorMsg =
+          'Sever is busy. Please try again.'
+        errorTitle = 'Service Unavailable'
+        errorCode = 'CONNECTION_LIMIT'
+        break
+      
+      // API error
+      case 'P2028':
+        statusCode = 504
+        errorMsg =
+          'Transaction timed out. Please try again.'
+        errorTitle = 'Server Timeout'
+        errorCode = 'API_ERROR'
+        break
+      
+      // Database Conflict
+      case 'P2034':
+        statusCode = 409
+        errorMsg =
+          'Could not perform the operation due to database conflict. Please re-try.'
+        errorTitle = 'Database Conflict'
+        errorCode = 'TRANSACTION_ERROR'
+        break
 
       default:
         statusCode = 500
