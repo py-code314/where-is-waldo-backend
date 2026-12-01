@@ -2,12 +2,15 @@
 import { body, validationResult } from 'express-validator'
 
 /* Error messages */
+const emptyErr = 'is required.'
 const intErr = 'must be a positive integer.'
 
-// TODO: Add notEmpty() and bail()
 /* Validate and sanitize scene id */
 const validateCreateSession = [
   body('sceneId')
+    .notEmpty()
+    .withMessage(`Scene ID ${emptyErr}`)
+    .bail()
     .isInt({ gt: 0 })
     .withMessage(`Each scene ID ${intErr}`)
     .toInt(),
