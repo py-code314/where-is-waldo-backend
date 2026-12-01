@@ -4,6 +4,7 @@ import { matchedData } from 'express-validator'
 import { prisma } from '../lib/prisma.js'
 /* -------------------- Errors -------------------- */
 import RecordNotFoundError from '../errors/resource-error.js'
+import DuplicateError from '../errors/duplicate-error.js'
 
 // TODO: Change session status if player refreshes the page
 /* Create a game session */
@@ -213,6 +214,7 @@ async function createScore(req, res, next) {
         select: {
           sceneId: true,
           duration: true,
+          status: true
         },
       })
       // console.log('🚀 ~ createScore ~ session:', session)
@@ -220,6 +222,14 @@ async function createScore(req, res, next) {
       if (!session) {
         const invalidSession = new RecordNotFoundError('Game session not found')
         throw invalidSession
+      }
+
+      // Game session is completed
+      if (session.status === 'COMPLETED') {
+        const duplicateSession = new DuplicateError(
+          'This game session has already been completed.'
+        )
+        throw duplicateSession
       }
 
       // Create player row
