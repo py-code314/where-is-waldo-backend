@@ -5,6 +5,7 @@ import { prisma } from '../lib/prisma.js'
 /* -------------------- Errors -------------------- */
 import RecordNotFoundError from '../errors/resource-error.js'
 import DuplicateError from '../errors/duplicate-error.js'
+import BadRequestError from '../errors/request-error.js'
 
 // TODO: Change session status if player refreshes the page
 /* Create a game session */
@@ -214,7 +215,8 @@ async function createScore(req, res, next) {
         select: {
           sceneId: true,
           duration: true,
-          status: true
+          status: true,
+          
         },
       })
       // console.log('🚀 ~ createScore ~ session:', session)
@@ -224,10 +226,21 @@ async function createScore(req, res, next) {
         throw invalidSession
       }
 
-      // Game session is completed
-      if (session.status === 'COMPLETED') {
+      // Make sure all characters are found
+      if (session.status !== 'COMPLETED') {
+        const badRequest = new BadRequestError('Please find all characters before submitting your score.')
+        throw badRequest
+      }
+
+      // Prevent resubmission of score for the same game session
+      const existingScore = await tx.score.findUnique({
+        where: {
+          sessionId
+        }
+      })
+      if (existingScore) {
         const duplicateSession = new DuplicateError(
-          'This game session has already been completed.'
+          'Score has been already submitted for this session.'
         )
         throw duplicateSession
       }
