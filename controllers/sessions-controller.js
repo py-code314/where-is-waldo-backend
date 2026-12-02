@@ -29,6 +29,17 @@ async function createGameSession(req, res, next) {
       return next(invalidScene)
     }
 
+    // Change already existing sessions status
+    await prisma.gameSession.updateMany({
+      where: {
+        sceneId,
+        status: 'ACTIVE'
+      },
+      data: {
+        status: 'ABANDONED'
+      },
+    })
+
     const session = await prisma.gameSession.create({
       data: {
         sceneId,
@@ -216,7 +227,6 @@ async function createScore(req, res, next) {
           sceneId: true,
           duration: true,
           status: true,
-          
         },
       })
       // console.log('🚀 ~ createScore ~ session:', session)
@@ -228,15 +238,17 @@ async function createScore(req, res, next) {
 
       // Make sure all characters are found
       if (session.status !== 'COMPLETED') {
-        const badRequest = new BadRequestError('Please find all characters before submitting your score.')
+        const badRequest = new BadRequestError(
+          'Please find all characters before submitting your score.'
+        )
         throw badRequest
       }
 
       // Prevent resubmission of score for the same game session
       const existingScore = await tx.score.findUnique({
         where: {
-          sessionId
-        }
+          sessionId,
+        },
       })
       if (existingScore) {
         const duplicateSession = new DuplicateError(
@@ -265,12 +277,12 @@ async function createScore(req, res, next) {
         select: {
           player: {
             select: {
-              name: true
-            }
+              name: true,
+            },
           },
           duration: true,
-          createdAt: true
-        }
+          createdAt: true,
+        },
       })
       // console.log('🚀 ~ createScore ~ score:', score)
 
