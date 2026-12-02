@@ -96,7 +96,6 @@ async function getLeaderboard(req, res, next) {
       where: {
         id: sceneId,
       },
-      
     })
 
     // Throw error if scene is not found
@@ -125,13 +124,18 @@ async function getLeaderboard(req, res, next) {
       },
       take: 10,
     })
-    console.log("🚀 ~ getLeaderboard ~ topScores:", topScores)
+    // console.log("🚀 ~ getLeaderboard ~ topScores:", topScores)
 
+    const updatedTopScores = topScores.map((score, i) => {
+      score['rank'] = i + 1
+      return score
+    })
+    console.log("🚀 ~ getLeaderboard ~ updatedTopScores:", updatedTopScores)
 
     return res.json({
       success: true,
       message: 'Scores successfully retrieved',
-      topScores,
+      updatedTopScores,
     })
   } catch (err) {
     console.error('Failed to fetch scores', err)
