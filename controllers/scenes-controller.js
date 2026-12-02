@@ -126,16 +126,17 @@ async function getLeaderboard(req, res, next) {
     })
     // console.log("🚀 ~ getLeaderboard ~ topScores:", topScores)
 
-    const updatedTopScores = topScores.map((score, i) => {
-      score['rank'] = i + 1
-      return score
-    })
-    console.log("🚀 ~ getLeaderboard ~ updatedTopScores:", updatedTopScores)
+    const rankedTopScores = topScores.map((score, i) => ({
+      ...score,
+      rank: i + 1
+    }))
+    // console.log("🚀 ~ getLeaderboard ~ rankedTopScores:", rankedTopScores)
+
 
     return res.json({
       success: true,
       message: 'Scores successfully retrieved',
-      updatedTopScores,
+      rankedTopScores,
     })
   } catch (err) {
     console.error('Failed to fetch scores', err)
