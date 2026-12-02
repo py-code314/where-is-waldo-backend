@@ -10,4 +10,7 @@ scenesRouter.get('/', controllers.getAllScenes)
 // Get a single scene based on id
 scenesRouter.get('/:sceneId', validateScene, controllers.getScene)
 
+// Get top scores for a scene
+scenesRouter.get('/:sceneId/leaderboard', validateScene, controllers.getLeaderboard)
+
 export default scenesRouter

@@ -3,6 +3,7 @@ import { prisma } from '../lib/prisma.js'
 /* -------------------- Errors -------------------- */
 import BadRequestError from '../errors/request-error.js'
 import RecordNotFoundError from '../errors/resource-error.js'
+import { matchedData } from 'express-validator'
 
 /* Get all scenes */
 async function getAllScenes(req, res, next) {
@@ -42,14 +43,7 @@ async function getAllScenes(req, res, next) {
 // Get a single scene data
 async function getScene(req, res, next) {
   try {
-    const sceneId = Number(req.params.sceneId)
-    const isInt = Number.isInteger(sceneId)
-
-    // Make sure sceneId is a number
-    if (!isInt) {
-      const badRequest = new BadRequestError()
-      return next(badRequest)
-    }
+    const { sceneId } = matchedData(req)
 
     const scene = await prisma.scene.findUnique({
       where: {
@@ -94,4 +88,55 @@ async function getScene(req, res, next) {
   }
 }
 
-export { getAllScenes, getScene }
+async function getLeaderboard(req, res, next) {
+  try {
+    const { sceneId } = matchedData(req)
+
+    const scene = await prisma.scene.findUnique({
+      where: {
+        id: sceneId,
+      },
+      
+    })
+
+    // Throw error if scene is not found
+    if (!scene) {
+      const invalidScene = new RecordNotFoundError(
+        'The scene you are looking for can not be found.'
+      )
+      return next(invalidScene)
+    }
+
+    const topScores = await prisma.score.findMany({
+      where: {
+        sceneId,
+      },
+      select: {
+        duration: true,
+        createdAt: true,
+        player: {
+          select: {
+            name: true,
+          },
+        },
+      },
+      orderBy: {
+        duration: 'asc',
+      },
+      take: 10,
+    })
+    console.log("🚀 ~ getLeaderboard ~ topScores:", topScores)
+
+
+    return res.json({
+      success: true,
+      message: 'Scores successfully retrieved',
+      topScores,
+    })
+  } catch (err) {
+    console.error('Failed to fetch scores', err)
+    return next(err)
+  }
+}
+
+export { getAllScenes, getScene, getLeaderboard }

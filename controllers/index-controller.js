@@ -1,4 +1,4 @@
-import { getAllScenes, getScene } from './scenes-controller.js'
+import { getAllScenes, getScene, getLeaderboard } from './scenes-controller.js'
 import {
   createGameSession,
   verifyCoordinates,
@@ -11,4 +11,5 @@ export {
   createGameSession,
   verifyCoordinates,
   createScore,
+  getLeaderboard,
 }
