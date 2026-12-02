@@ -273,6 +273,7 @@ async function createScore(req, res, next) {
           duration: session.duration,
           playerId: player.id,
           sceneId: session.sceneId,
+          sessionId
         },
         select: {
           player: {
