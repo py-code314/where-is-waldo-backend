@@ -101,7 +101,7 @@ async function getLeaderboard(req, res, next) {
     // Throw error if scene is not found
     if (!scene) {
       const invalidScene = new RecordNotFoundError(
-        'The scene you are looking for can not be found.'
+        'This game can not be found any more.'
       )
       return next(invalidScene)
     }
@@ -111,6 +111,7 @@ async function getLeaderboard(req, res, next) {
         sceneId,
       },
       select: {
+        id: true,
         duration: true,
         createdAt: true,
         player: {
