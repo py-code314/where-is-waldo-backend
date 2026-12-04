@@ -33,10 +33,10 @@ async function createGameSession(req, res, next) {
     await prisma.gameSession.updateMany({
       where: {
         sceneId,
-        status: 'ACTIVE'
+        status: 'ACTIVE',
       },
       data: {
-        status: 'ABANDONED'
+        status: 'ABANDONED',
       },
     })
 
@@ -273,27 +273,55 @@ async function createScore(req, res, next) {
           duration: session.duration,
           playerId: player.id,
           sceneId: session.sceneId,
-          sessionId
+          sessionId,
+        },
+        // select: {
+        //   player: {
+        //     select: {
+        //       name: true,
+        //     },
+        //   },
+        //   duration: true,
+        //   createdAt: true,
+        // },
+      })
+      console.log('🚀 ~ createScore ~ score:', score)
+
+      
+      const allScores = await tx.score.findMany({
+        where: {
+          sceneId: session.sceneId,
+        },
+        orderBy: {
+          duration: 'asc',
         },
         select: {
-          player: {
-            select: {
-              name: true,
-            },
-          },
-          duration: true,
-          createdAt: true,
-        },
+          id: true,
+          sessionId: true
+        }
       })
-      // console.log('🚀 ~ createScore ~ score:', score)
+      console.log("🚀 ~ createScore ~ allScores:", allScores)
 
-      return score
+      const rankedScores = allScores.map((score, i) => ({
+        ...score,
+        rank: i + 1,
+      }))
+      console.log("🚀 ~ createScore ~ rankedScores:", rankedScores)
+
+      const currentScore = rankedScores.find(score => score.sessionId === sessionId)
+      console.log("🚀 ~ createScore ~ currentScore:", currentScore)
+
+      const currentRank = currentScore.rank
+      console.log("🚀 ~ createScore ~ currentRank:", currentRank)
+
+      // return {score, currentRank}
+      return currentRank
     })
 
     return res.status(201).json({
       success: true,
       message: 'Score saved successfully',
-      score: result,
+      currentRank: result,
     })
   } catch (err) {
     console.error(err)
