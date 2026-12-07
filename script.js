@@ -287,8 +287,6 @@ async function main() {
 
   // Add all scenes to db
   const createdScenes = await prisma.$transaction(sceneQueries)
-
-  // console.log('Created scenes:', JSON.stringify(createdScenes, null, 2))
   console.log(`✅ ${createdScenes.length} scenes successfully added to the db`)
 
   // Fetch all scenes with characters

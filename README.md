@@ -46,6 +46,7 @@ This backend project is for managing game play for Where's Waldo find character 
 
   - **Initial Game Data:**  Uses `script.js` to populate the database with playable game scenes and character coordinates.
   - **Clean Resets:** Automatically clears existing records prior to seeding to prevent duplicate entries.
+  - **Images:** All images are stored on Cloudinary and url strings are stored in the database to separate concerns.
   - **Data Delivery:** Serves stored scene and character data to the frontend upon request.
       
 

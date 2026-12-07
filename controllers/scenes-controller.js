@@ -1,7 +1,6 @@
 /* -------------------- Prisma -------------------- */
 import { prisma } from '../lib/prisma.js'
 /* -------------------- Errors -------------------- */
-import BadRequestError from '../errors/request-error.js'
 import RecordNotFoundError from '../errors/resource-error.js'
 import { matchedData } from 'express-validator'
 
@@ -28,7 +27,6 @@ async function getAllScenes(req, res, next) {
         },
       },
     })
-    // console.log('🚀 ~ getAllScenes ~ scenes:', scenes)
 
     return res.json({
       success: true,
@@ -69,7 +67,6 @@ async function getScene(req, res, next) {
         },
       },
     })
-    // console.log('🚀 ~ getScene ~ scene:', scene)
 
     // Throw error if scene is not found
     if (!scene) {
@@ -126,13 +123,11 @@ async function getLeaderboard(req, res, next) {
       },
       take: 10,
     })
-    // console.log("🚀 ~ getLeaderboard ~ topScores:", topScores)
 
     const rankedTopScores = topScores.map((score, i) => ({
       ...score,
       rank: i + 1
     }))
-    // console.log("🚀 ~ getLeaderboard ~ rankedTopScores:", rankedTopScores)
 
 
     return res.json({

@@ -11,14 +11,12 @@ import BadRequestError from '../errors/request-error.js'
 async function createGameSession(req, res, next) {
   try {
     const { sceneId } = matchedData(req)
-    // console.log('🚀 ~ sceneId:', sceneId)
 
     const scene = await prisma.scene.findUnique({
       where: {
         id: sceneId,
       },
     })
-    // console.log('🚀 ~ createGameSession ~ scene:', scene)
 
     // Throw error if scene is not found
     if (!scene) {
@@ -48,7 +46,7 @@ async function createGameSession(req, res, next) {
         status: true,
       },
     })
-    // console.log('🚀 ~ createGameSession ~ session:', session)
+
 
     return res.status(201).json({
       success: true,
@@ -84,12 +82,6 @@ async function verifyCoordinates(req, res, next) {
         },
       },
     })
-    // console.log('🚀 ~ verifyCoordinates ~ result:', result)
-    // const error =  new Error(
-    //   'Requested game does not exist. Please choose a different game.'
-    // )
-    // error.errorCode = 'NETWORK_TIMEOUT'
-    // throw error
 
     /* Throw error (don't return) if the combo doesn't exist
     so that 'catch' block catches the error and changes game 
@@ -98,7 +90,6 @@ async function verifyCoordinates(req, res, next) {
       const invalidCombo = new RecordNotFoundError(
         'The specified character was not found in this scene.'
       )
-      // return next(invalidCombo)
       throw invalidCombo
     }
 
@@ -153,7 +144,7 @@ async function verifyCoordinates(req, res, next) {
         const startTime = new Date(matchedCharacters.startTime)
         const finishTime = new Date()
         duration = finishTime - startTime
-        // console.log("🚀 ~ verifyCoordinates ~ duration:", duration)
+
         await prisma.gameSession.update({
           where: {
             id: sessionId,
@@ -212,8 +203,6 @@ async function verifyCoordinates(req, res, next) {
 async function createScore(req, res, next) {
   try {
     const { sessionId, name } = matchedData(req)
-    // console.log("🚀 ~ createScore ~ name:", name)
-    // console.log("🚀 ~ createScore ~ sessionId:", sessionId)
 
     // Use transaction
     const result = await prisma.$transaction(async (tx) => {
@@ -228,7 +217,6 @@ async function createScore(req, res, next) {
           status: true,
         },
       })
-      // console.log('🚀 ~ createScore ~ session:', session)
 
       if (!session) {
         const invalidSession = new RecordNotFoundError('Game session not found')
@@ -265,7 +253,6 @@ async function createScore(req, res, next) {
           id: true,
         },
       })
-      // console.log('🚀 ~ createScore ~ player:', player)
 
       const score = await tx.score.create({
         data: {
@@ -274,17 +261,7 @@ async function createScore(req, res, next) {
           sceneId: session.sceneId,
           sessionId,
         },
-        // select: {
-        //   player: {
-        //     select: {
-        //       name: true,
-        //     },
-        //   },
-        //   duration: true,
-        //   createdAt: true,
-        // },
       })
-      console.log('🚀 ~ createScore ~ score:', score)
 
       
       const allScores = await tx.score.findMany({
@@ -299,21 +276,15 @@ async function createScore(req, res, next) {
           sessionId: true
         }
       })
-      console.log("🚀 ~ createScore ~ allScores:", allScores)
 
       const rankedScores = allScores.map((score, i) => ({
         ...score,
         rank: i + 1,
       }))
-      console.log("🚀 ~ createScore ~ rankedScores:", rankedScores)
 
       const currentScore = rankedScores.find(score => score.sessionId === sessionId)
-      console.log("🚀 ~ createScore ~ currentScore:", currentScore)
-
       const currentRank = currentScore.rank
-      console.log("🚀 ~ createScore ~ currentRank:", currentRank)
 
-      // return {score, currentRank}
       return currentRank
     })
 
