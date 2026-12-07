@@ -52,6 +52,7 @@ async function getScene(req, res, next) {
       select: {
         id: true,
         title: true,
+        description: true,
         difficulty: true,
         imageUrl: true,
         imageAlt: true,
