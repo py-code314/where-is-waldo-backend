@@ -1,6 +1,25 @@
 import { prisma } from './lib/prisma.js'
 
 async function main() {
+  console.log('Delete all data in all tables...')
+  const deletePlayers = prisma.player.deleteMany()
+  const deleteScenes = prisma.scene.deleteMany()
+  const deleteCharacters = prisma.character.deleteMany()
+  const deleteSceneCharacters = prisma.sceneCharacter.deleteMany()
+  const deleteSessions = prisma.gameSession.deleteMany()
+  const deleteScores = prisma.score.deleteMany()
+
+  await prisma.$transaction([
+    deletePlayers,
+    deleteScenes,
+    deleteCharacters,
+    deleteSceneCharacters,
+    deleteSessions,
+    deleteScores,
+  ])
+
+  console.log('All records have been successfully deleted.')
+
   console.log('Start seeding db with multiple scenes using transaction...')
 
   const sceneQueries = [
@@ -14,7 +33,7 @@ async function main() {
         imageUrl:
           'https://res.cloudinary.com/ddoq6urpb/image/upload/v1794785957/scene-skiing_rv6mpf.webp',
         imageAlt:
-          "A detailed, hand-drawn winter scene of a busy ski resort filled with colorful figures skiing, snowboarding, and playing in the snow among pine trees and wooden cabins.",
+          'A detailed, hand-drawn winter scene of a busy ski resort filled with colorful figures skiing, snowboarding, and playing in the snow among pine trees and wooden cabins.',
         previewUrl:
           'https://res.cloudinary.com/ddoq6urpb/image/upload/v1794785860/preview-skiing_e6a4mm.webp',
         previewAlt:
@@ -101,7 +120,7 @@ async function main() {
         imageUrl:
           'https://res.cloudinary.com/ddoq6urpb/image/upload/v1794785958/scene-space-station_elhlfh.webp',
         imageAlt:
-          "A detailed, hand-drawn space station scene on a rocky surface with large glass domes crowded with colorful people, spaceships flying across a starry black sky, and a large white moon.",
+          'A detailed, hand-drawn space station scene on a rocky surface with large glass domes crowded with colorful people, spaceships flying across a starry black sky, and a large white moon.',
         previewUrl:
           'https://res.cloudinary.com/ddoq6urpb/image/upload/v1794785861/preview-space-station_ucpuqj.webp',
         previewAlt:
@@ -188,7 +207,7 @@ async function main() {
         imageUrl:
           'https://res.cloudinary.com/ddoq6urpb/image/upload/v1794785959/scene-food-court_t5xxh7.webp',
         imageAlt:
-          "A detailed, hand-drawn medieval feast scene, featuring a dense crowd of colorful figures eating, cooking, and gathering around outdoor banquet tables.",
+          'A detailed, hand-drawn medieval feast scene, featuring a dense crowd of colorful figures eating, cooking, and gathering around outdoor banquet tables.',
         previewUrl:
           'https://res.cloudinary.com/ddoq6urpb/image/upload/v1794785861/preview-food-court_szifha.webp',
         previewAlt:
