@@ -7,7 +7,6 @@ import RecordNotFoundError from '../errors/resource-error.js'
 import DuplicateError from '../errors/duplicate-error.js'
 import BadRequestError from '../errors/request-error.js'
 
-// TODO: Change session status if player refreshes the page
 /* Create a game session */
 async function createGameSession(req, res, next) {
   try {

@@ -12,7 +12,8 @@ import {errorHandler} from './middleware/index.js'
  */
 
 const app = express()
-app.use(cors()); // Change this later to use corsOptions
+// TODO: Change this later to use corsOptions
+app.use(cors()); 
 
 // Express middleware
 app.use(express.json()) // To read JSON data from client
