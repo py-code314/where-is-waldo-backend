@@ -1,4 +1,4 @@
-/* -------------------- Express -------------------- */
+/* ------------------------- Express ------------------------------ */
 import { param, body, validationResult } from 'express-validator'
 
 /* Error messages */
@@ -6,7 +6,7 @@ const emptyErr = 'is required.'
 const intErr = 'must be a positive integer.'
 const lengthErr = 'must be between 2 and 20 characters length.'
 
-/* Validate and sanitize click data */
+/* Validate and sanitize form submit data */
 const validateSubmitData = [
   param('sessionId')
     .notEmpty()
@@ -24,7 +24,6 @@ const validateSubmitData = [
     .withMessage(`Name ${lengthErr} `),
 
   async (req, res, next) => {
-    // Validate request
     const errors = validationResult(req)
 
     // Show errors if validation fails

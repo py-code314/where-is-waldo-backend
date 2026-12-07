@@ -1,4 +1,4 @@
-/* -------------------- Express -------------------- */
+/* --------------------------- Express ---------------------------- */
 import { param, validationResult } from 'express-validator'
 
 /* Error messages */
@@ -16,7 +16,6 @@ const validateScene = [
       .toInt(),
 
   async (req, res, next) => {
-    // Validate request
     const errors = validationResult(req)
 
     // Show errors if validation fails

@@ -1,13 +1,13 @@
-/* -------------------- Express -------------------- */
+/* ------------------------- Express ------------------------------ */
 import { matchedData } from 'express-validator'
-/* -------------------- Prisma -------------------- */
+/* ------------------------- Prisma ------------------------------- */
 import { prisma } from '../lib/prisma.js'
-/* -------------------- Errors -------------------- */
+/* ------------------------- Errors ------------------------------- */
 import RecordNotFoundError from '../errors/resource-error.js'
 import DuplicateError from '../errors/duplicate-error.js'
 import BadRequestError from '../errors/request-error.js'
 
-/* Create a game session */
+/* Create a game session on every game page load for tracking game steps */
 async function createGameSession(req, res, next) {
   try {
     const { sceneId } = matchedData(req)
@@ -26,7 +26,8 @@ async function createGameSession(req, res, next) {
       return next(invalidScene)
     }
 
-    // Change already existing sessions status
+    /* Change existing sessions status to ABANDONED if player reloads
+     the game page */
     await prisma.gameSession.updateMany({
       where: {
         sceneId,
@@ -47,7 +48,6 @@ async function createGameSession(req, res, next) {
       },
     })
 
-
     return res.status(201).json({
       success: true,
       sessionData: session,
@@ -59,6 +59,7 @@ async function createGameSession(req, res, next) {
   }
 }
 
+/* Validate character coordinates on backend to prevent cheating */
 async function verifyCoordinates(req, res, next) {
   const { sceneId, characterId, clickX, clickY, sessionId } = matchedData(req)
   try {
@@ -94,6 +95,7 @@ async function verifyCoordinates(req, res, next) {
     }
 
     const { character } = result
+
     // Validate click coordinates
     let isMatch = false
     if (
@@ -105,15 +107,15 @@ async function verifyCoordinates(req, res, next) {
       isMatch = true
     }
 
-    // Save character id in session table
-    /* Gonna loop through 'foundCharacters' array show a check mark
-    next to the matched characters on frontend */
+    /* Save character id in session table so that on frontend by
+    looping through 'foundCharacters' array a check mark can be shown
+    next to the matched character */
     let matchedCharacters = null
     let isGameOver = false
     let duration = 0
 
     if (isMatch) {
-      // If it's a match update foundCharacters array and return it in a single query
+      // If it's a match update 'foundCharacters' array and return it
       matchedCharacters = await prisma.gameSession.update({
         where: {
           id: sessionId,
@@ -134,17 +136,20 @@ async function verifyCoordinates(req, res, next) {
         },
       })
 
-      // Update 'isGameOver' on backend for security
+      // Update 'isGameOver' on backend for accuracy
       const sceneCharactersLength = matchedCharacters.scene.characters.length
       const updatedCharactersLength = matchedCharacters.foundCharacters.length
       isGameOver = updatedCharactersLength >= sceneCharactersLength
 
       if (isGameOver) {
-        /* Calculating duration before saving finishTime is faster than saving and getting it back from db */
+        /* Calculating duration before saving finishTime is faster than
+         saving and getting it back from db. The result will be the 
+         same either way */
         const startTime = new Date(matchedCharacters.startTime)
         const finishTime = new Date()
         duration = finishTime - startTime
 
+        // Update game status to COMPLETED when the game is over
         await prisma.gameSession.update({
           where: {
             id: sessionId,
@@ -157,7 +162,8 @@ async function verifyCoordinates(req, res, next) {
         })
       }
     } else {
-      // Just get the array if it's not a match
+      /* Get the array even if it's not a match for looping through
+      and show check marks for already matched characters on frontend */
       matchedCharacters = await prisma.gameSession.findUnique({
         where: {
           id: sessionId,
@@ -200,13 +206,15 @@ async function verifyCoordinates(req, res, next) {
   }
 }
 
+/* Add score to the table if player chooses to save it */
 async function createScore(req, res, next) {
   try {
     const { sessionId, name } = matchedData(req)
 
-    // Use transaction
+    /* Use transaction in case of one query failure everything will 
+    be reversed */
     const result = await prisma.$transaction(async (tx) => {
-      // Get session data
+
       const session = await tx.gameSession.findUnique({
         where: {
           id: sessionId,
@@ -237,6 +245,7 @@ async function createScore(req, res, next) {
           sessionId,
         },
       })
+
       if (existingScore) {
         const duplicateSession = new DuplicateError(
           'Score has been already submitted for this session.'
@@ -263,7 +272,8 @@ async function createScore(req, res, next) {
         },
       })
 
-      
+      /* Get all scores in the table to find current session's score
+      rank value */
       const allScores = await tx.score.findMany({
         where: {
           sceneId: session.sceneId,
@@ -273,8 +283,8 @@ async function createScore(req, res, next) {
         },
         select: {
           id: true,
-          sessionId: true
-        }
+          sessionId: true,
+        },
       })
 
       const rankedScores = allScores.map((score, i) => ({
@@ -282,7 +292,9 @@ async function createScore(req, res, next) {
         rank: i + 1,
       }))
 
-      const currentScore = rankedScores.find(score => score.sessionId === sessionId)
+      const currentScore = rankedScores.find(
+        (score) => score.sessionId === sessionId
+      )
       const currentRank = currentScore.rank
 
       return currentRank

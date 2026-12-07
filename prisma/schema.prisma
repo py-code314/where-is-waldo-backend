@@ -74,7 +74,9 @@ model Character {
   @@map("characters")
 }
 
-// Join table
+
+/* Store character coordinates in a join table because they are unique
+to scene and character combination */
 model SceneCharacter {
   id Int @id @default(autoincrement())
 
@@ -113,6 +115,7 @@ model Score {
   @@index([sceneId, duration])
   @@map("scores")
 }
+
 
 enum GameStatus {
   ACTIVE

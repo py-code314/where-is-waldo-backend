@@ -1,4 +1,4 @@
-/* -------------------- Express -------------------- */
+/* --------------------------- Express ---------------------------- */
 import { body, validationResult } from 'express-validator'
 
 /* Error messages */
@@ -7,7 +7,7 @@ const rangeErr = 'must be a float between 0 and 100.'
 const intErr = 'must be a positive integer.'
 
 
-/* Validate and sanitize click data */
+/* Validate and sanitize character click data */
 const validateCharacterClick = [
   body('sceneId')
     .notEmpty()
@@ -46,7 +46,6 @@ const validateCharacterClick = [
     .toInt(),
 
   async (req, res, next) => {
-    // Validate request
     const errors = validationResult(req)
 
     // Show errors if validation fails

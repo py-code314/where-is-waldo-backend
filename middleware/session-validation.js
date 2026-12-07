@@ -1,5 +1,15 @@
-/* -------------------- Express -------------------- */
+/* -------------------------- Express ----------------------------- */
 import { body, validationResult } from 'express-validator'
+
+/* -------------------------------------------
+
+NOTE TO SELF:
+This function is similar to 'validateScene' except I am using 'param' 
+to get 'sceneId' here. If I want to use 'param' and delete this 
+function, I suppose I can nest session route inside scene route.
+That's something to consider for later if needed.
+
+-------------------------------------------- */
 
 /* Error messages */
 const emptyErr = 'is required.'
@@ -16,7 +26,6 @@ const validateCreateSession = [
     .toInt(),
 
   async (req, res, next) => {
-    // Validate request
     const errors = validationResult(req)
 
     // Show errors if validation fails

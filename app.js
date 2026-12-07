@@ -1,4 +1,4 @@
-/* -------------------- Import packages -------------------- */
+/* -------------------- Import packages --------------------------- */
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
@@ -8,7 +8,7 @@ import {errorHandler} from './middleware/index.js'
 
 
 /**
- * -------------- GENERAL SETUP ----------------
+ * ------------------------ GENERAL SETUP ----------------------------
  */
 
 const app = express()
@@ -19,28 +19,21 @@ app.use(cors());
 app.use(express.json()) // To read JSON data from client
 app.use(express.urlencoded({ extended: true })) // To parse URL encoded form data
 
-/**
- * -------------- PASSPORT AUTHENTICATION ----------------
- */
-
-import './config/passport-local.js' // Local strategy for initial log-in
-import './config/passport-jwt.js' // JWT strategy for all subsequent log ins
 
 /**
- * -------------- ROUTES ----------------
+ * ---------------------------- ROUTES -------------------------------
  */
 app.use('/api/v1/scenes', routes.scenesRouter)
 app.use('/api/v1/sessions', routes.sessionsRouter)
-app.use('/api/v1/test-error', routes.testErrorRouter)
 
 /**
- * -------------- ERROR HANDLER MIDDLEWARE ----------------
+ * -------------------- ERROR HANDLER MIDDLEWARE ---------------------
  */
 
 app.use(errorHandler)
 
 /**
- * -------------- SERVER ----------------
+ * ----------------------------- SERVER ------------------------------
  */
 
 // Port to listen on
@@ -49,5 +42,5 @@ app.listen(PORT, (error) => {
   if (error) {
     throw error
   }
-  console.log(`My first Express app - listening on port ${PORT}!`)
+  console.log(`Where's Waldo app - listening on port ${PORT}!`)
 })

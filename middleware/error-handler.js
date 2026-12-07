@@ -8,7 +8,7 @@ const errorHandler = (err, req, res, next) => {
     return next(err) // Pass to default Express error handler if response already started
   }
 
-  // Error data
+  // Error data with backup values
   const statusCode = err.statusCode || err.status || 500
   const errorMsg =
     err.message || 'Something went wrong. Please try again later.'

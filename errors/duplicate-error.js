@@ -1,4 +1,4 @@
-/* Throw custom error if a duplicate is found */
+/* Custom error for a duplicate record */
 class DuplicateError extends Error {
   constructor(message) {
     super(message)

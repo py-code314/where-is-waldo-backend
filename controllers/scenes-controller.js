@@ -1,10 +1,11 @@
-/* -------------------- Prisma -------------------- */
-import { prisma } from '../lib/prisma.js'
-/* -------------------- Errors -------------------- */
-import RecordNotFoundError from '../errors/resource-error.js'
+/* --------------------------- Express ----------------------------- */
 import { matchedData } from 'express-validator'
+/* --------------------------- Prisma ----------------------------- */
+import { prisma } from '../lib/prisma.js'
+/* --------------------------- Errors ----------------------------- */
+import RecordNotFoundError from '../errors/resource-error.js'
 
-/* Get all scenes */
+/* Get all scenes along with data for scene previews on homepage */
 async function getAllScenes(req, res, next) {
   try {
     const scenes = await prisma.scene.findMany({
@@ -38,7 +39,7 @@ async function getAllScenes(req, res, next) {
   }
 }
 
-// Get a single scene data
+/* Get a single scene data for the game play */
 async function getScene(req, res, next) {
   try {
     const { sceneId } = matchedData(req)
@@ -68,7 +69,6 @@ async function getScene(req, res, next) {
       },
     })
 
-    // Throw error if scene is not found
     if (!scene) {
       const invalidScene = new RecordNotFoundError(
         'The scene you are looking for can not be found.'
@@ -86,10 +86,12 @@ async function getScene(req, res, next) {
   }
 }
 
+/* Display top 10 sores in leaderboard table */
 async function getLeaderboard(req, res, next) {
   try {
     const { sceneId } = matchedData(req)
 
+    // Make sure scene exists
     const scene = await prisma.scene.findUnique({
       where: {
         id: sceneId,
@@ -104,6 +106,7 @@ async function getLeaderboard(req, res, next) {
       return next(invalidScene)
     }
 
+    // Get only top 10 scores in ascending order
     const topScores = await prisma.score.findMany({
       where: {
         sceneId,
@@ -124,11 +127,11 @@ async function getLeaderboard(req, res, next) {
       take: 10,
     })
 
+    // Add ranks to scores
     const rankedTopScores = topScores.map((score, i) => ({
       ...score,
-      rank: i + 1
+      rank: i + 1,
     }))
-
 
     return res.json({
       success: true,

@@ -1,4 +1,4 @@
-/* Throw custom error for invalid URL */
+/* Custom error for invalid URL */
 class BadRequestError extends Error {
   constructor(
     message = 'The web address looks invalid. Please check the URL and try again.'

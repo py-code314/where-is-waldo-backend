@@ -1,4 +1,4 @@
-/* Throw custom error if a resource is not found */
+/* Custom error for a not found resource */
 class RecordNotFoundError extends Error {
   constructor(message) {
     super(message)
