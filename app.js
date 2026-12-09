@@ -12,8 +12,14 @@ import {errorHandler} from './middleware/index.js'
  */
 
 const app = express()
-// TODO: Change this later to use corsOptions
-app.use(cors()); 
+// Configure CORS
+var corsOptions = {
+  origin: [
+    'https://chicken-run-where-is-waldo.netlify.app/home',
+  ],
+  optionsSuccessStatus: 200, // some legacy browsers (IE11, various SmartTVs) choke on 204
+}
+app.use(cors(corsOptions)) // Allow only 1 domain (frontend)
 
 // Express middleware
 app.use(express.json()) // To read JSON data from client
