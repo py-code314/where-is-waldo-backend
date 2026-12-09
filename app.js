@@ -15,7 +15,7 @@ const app = express()
 // Configure CORS
 var corsOptions = {
   origin: [
-    'https://chicken-run-where-is-waldo.netlify.app/home',
+    'https://chicken-run-where-is-waldo.netlify.app',
   ],
   optionsSuccessStatus: 200, // some legacy browsers (IE11, various SmartTVs) choke on 204
 }
