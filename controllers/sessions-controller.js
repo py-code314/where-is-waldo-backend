@@ -115,51 +115,69 @@ async function verifyCoordinates(req, res, next) {
     let duration = 0
 
     if (isMatch) {
-      // If it's a match update 'foundCharacters' array and return it
-      matchedCharacters = await prisma.gameSession.update({
+      // Get already found characters in the session
+      const session = await prisma.gameSession.findUnique({
         where: {
           id: sessionId,
         },
-        data: {
-          foundCharacters: {
-            push: character.id,
-          },
-        },
         select: {
-          startTime: true,
           foundCharacters: true,
-          scene: {
-            include: {
-              characters: true,
-            },
-          },
         },
       })
 
-      // Update 'isGameOver' on backend for accuracy
-      const sceneCharactersLength = matchedCharacters.scene.characters.length
-      const updatedCharactersLength = matchedCharacters.foundCharacters.length
-      isGameOver = updatedCharactersLength >= sceneCharactersLength
+      if (!session) {
+        const invalidSession = new RecordNotFoundError('Game session not found')
+        throw invalidSession
+      }
 
-      if (isGameOver) {
-        /* Calculating duration before saving finishTime is faster than
-         saving and getting it back from db. The result will be the 
-         same either way */
-        const startTime = new Date(matchedCharacters.startTime)
-        const finishTime = new Date()
-        duration = finishTime - startTime
-
-        // Update game status to COMPLETED when the game is over
-        await prisma.gameSession.update({
+      // Add character id only if it's not already in the array
+      if (!session.foundCharacters.includes(character.id)) {
+        // Update 'foundCharacters' array and return it
+        matchedCharacters = await prisma.gameSession.update({
           where: {
             id: sessionId,
           },
           data: {
-            finishTime,
-            status: 'COMPLETED',
-            duration,
+            foundCharacters: {
+              push: character.id,
+            },
+          },
+          select: {
+            startTime: true,
+            foundCharacters: true,
+            scene: {
+              include: {
+                characters: true,
+              },
+            },
           },
         })
+
+        // Update 'isGameOver' on backend for accuracy
+        const sceneCharactersLength = matchedCharacters.scene.characters.length
+        const foundCharactersLength = matchedCharacters.foundCharacters.length
+        isGameOver = foundCharactersLength >= sceneCharactersLength
+
+        if (isGameOver) {
+          /* Calculating duration before saving finishTime is faster than
+         saving and getting it back from db. The result will be the 
+         same either way */
+          const startTime = new Date(matchedCharacters.startTime)
+          const finishTime = new Date()
+          duration = finishTime - startTime
+
+          // Update game status to COMPLETED when the game is over
+          await prisma.gameSession.update({
+            where: {
+              id: sessionId,
+            },
+            data: {
+              finishTime,
+              status: 'COMPLETED',
+              duration,
+            },
+          })
+        }
       }
     } else {
       /* Get the array even if it's not a match for looping through
@@ -214,7 +232,6 @@ async function createScore(req, res, next) {
     /* Use transaction in case of one query failure everything will 
     be reversed */
     const result = await prisma.$transaction(async (tx) => {
-
       const session = await tx.gameSession.findUnique({
         where: {
           id: sessionId,
