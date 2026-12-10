@@ -4,12 +4,10 @@ import globals from 'globals'
 
 export default defineConfig([
   {
-    files: ['**/*.{js,mjs,cjs}'],
+    files: ['**/*.{js,mjs,cjs}', '**/*.test.js', '**/*.spec.js'],
     plugins: { js },
     extends: ['js/recommended'],
-    languageOptions: {
-      globals: globals.node,
-    },
+    languageOptions: { globals: { ...globals.node, ...globals.jest } },
     rules: {
       // Allow console.log/error for server logging
       'no-console': 'off',
